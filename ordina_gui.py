@@ -111,7 +111,14 @@ class OrdinaGUI(tk.Tk):
             text="Categorize Images and Print",
             style="Action.TButton",
         )
-        self.categorize_button2.grid(row=1, column=0, sticky="ew")
+        self.categorize_button2.grid(row=1, column=0, sticky="ew", pady=(0, 10))
+        
+        self.categorize_button3 = ttk.Button(
+            self.buttons_frame,
+            text="Categorize a Single Image File",
+            style="Action.TButton",
+        )
+        self.categorize_button3.grid(row=2, column=0, sticky="ew")
 
         self.status_label = ttk.Label(
             self,
