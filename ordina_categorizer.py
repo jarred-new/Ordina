@@ -167,7 +167,3 @@ def determine_category(predictions):
 
 def categorize_images():
     return _get_default_categorizer().categorize_images()
-
-
-if __name__ == "__main__":
-    categorize_images()
