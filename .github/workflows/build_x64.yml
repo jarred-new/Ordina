@@ -67,6 +67,11 @@ jobs:
           jobs: 1
 
           lto: no
+          
+      - name: Copy Test Images
+        shell: cmd
+        run: |
+          xcopy "test_images/" "build/Ordina.dist/" /E /I
 
       - name: Upload Windows x64 build
         uses: actions/upload-artifact@v4
