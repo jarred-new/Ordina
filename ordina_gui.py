@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import threading
+from pathlib import Path
 
 class OrdinaGUI(tk.Tk):
     def __init__(self):
@@ -108,7 +109,7 @@ class OrdinaGUI(tk.Tk):
 
         self.categorize_button2 = ttk.Button(
             self.buttons_frame,
-            text="Categorize Images and Print",
+            text="Categorize Images and Print Labels",
             style="Action.TButton",
         )
         self.categorize_button2.grid(row=1, column=0, sticky="ew", pady=(0, 10))
@@ -132,8 +133,7 @@ class OrdinaGUI(tk.Tk):
             padx=32,
             pady=(0, 16),
         )
-        
-        
+
 class CategorizeOne(tk.Toplevel):
     def __init__(
         self,
@@ -432,6 +432,7 @@ class CategorizeOne(tk.Toplevel):
                 parent=self,
             )
             return
+        
         if not self.categories:
             messagebox.showwarning(
                 "Categories required",
@@ -439,6 +440,30 @@ class CategorizeOne(tk.Toplevel):
                 parent=self,
             )
             return
+        elif source == destination:
+            messagebox.showwarning(
+                "Folders cannot be the same",
+                "The images folder and output folder must be different.",
+                parent=self,
+            )
+            return
+        elif not Path(source).is_dir():
+            messagebox.showwarning(
+                "Invalid images folder",
+                f"The images folder does not exist or is not a directory:\n{source}",
+                parent=self,
+            )
+            return
+        
+        if not Path(destination).is_dir():
+            if messagebox.askyesno(
+                "Create output folder?",
+                f"The output folder does not exist. Would you like to create it?\n{destination}",
+                parent=self,
+            ):
+                Path(destination).mkdir(parents=True, exist_ok=True)
+            else:
+                return
 
         settings = {
             "input_folder": source,
@@ -490,3 +515,4 @@ class CategorizeOne(tk.Toplevel):
             )
             return
         self.destroy()
+        
