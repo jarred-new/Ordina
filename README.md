@@ -73,6 +73,8 @@ exports a document containing each filename, detected category, predicted
 object, and confidence. Choose PDF, Word (`.docx`), or plain text (`.txt`), then
 select the output path.
 
+*Note: Categorization might not be accurate. For problems please contact reyesgavinjarred@gmail.com or create an Issue in the Issue tab of this repository.*
+
 ## 📝 License ##
 
 This project is under license from **GPL v3**. For more details, see the [LICENSE](LICENSE) file.
