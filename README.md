@@ -21,13 +21,13 @@
 
 ## 🎯 About ##
 
-Describe your project
+Ordina is an AI-powered sorting and categorizing tool for photographers. Powered by OpenCV and TensorFlow. You can work offline but when starting this app, you need to turn on your internet as TensorFlow may need internet to download ***MobileNetV2 ImageNet weights*** that are ready to be cached.
 
 ## 🌟 Features ##
 
-:heavy_check_mark: Feature 1;\
-:heavy_check_mark: Feature 2;\
-:heavy_check_mark: Feature 3;
+* Sorts a single directory full of RAW/JPEG images into an organized folders of your shots.
+* Examining the images by creating a report.
+* Detects each features, objects, and subjects by OpenCV.
 
 ## 🚀 Technologies ##
 
@@ -37,15 +37,26 @@ The following tools were used in this project:
 - [numpy](https://numpy.org/)
 - [tensorflow](https://www.tensorflow.org/)
 - [onnxruntime](https://onnxruntime.ai/)
+- [python-docx](https://python-docx.readthedocs.io/en/latest/)
+- [reportlab](https://www.reportlab.com/)
+- [rawpy](https://pypi.org/project/rawpy/)
 
 ## 📋 Requirements ##
 
-
+* Python 3.11
+* Windows 7 (x64) or later
+* NVIDIA GPU (optional, for faster inference)
+* Microsoft Visual C++ Redistributable for Visual Studio 2015, 2017, and 2019 (x64) - [Download](https://aka.ms/vs/17/release/vc_redist.x64.exe)
 
 ## 🚀 Starting ##
 
 ```bash
+git clone https://github.com/jarred-new/Ordina.git
+
+cd Ordina
+
 python -m pip install -r requirements.txt
+
 python Ordina.py
 ```
 
