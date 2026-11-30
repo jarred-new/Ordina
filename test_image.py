@@ -7,5 +7,5 @@ class TestImages:
         self.img1 = os.path.join(self.base_dir, "test_images", "DSC_0989.jpg")
         self.img2 = os.path.join(self.base_dir, "test_images", "DSC_4196.JPG")
         self.img3 = os.path.join(self.base_dir, "test_images", "DSC_4834.JPG")
-        self.img4 = os.path.join(self.base_dir, "test_images", "DSC_4920.JPG")
+        self.img4 = os.path.join(self.base_dir, "test_images", "_DSC1686.jpg")
         

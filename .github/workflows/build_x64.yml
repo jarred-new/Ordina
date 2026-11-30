@@ -57,7 +57,10 @@ jobs:
           #windows-icon-from-ico: assets/EtchASketch-01.ico
 
           include-data-files: |
-            test_images/=test_images/
+            test_images/DSC_0989.jpg=test_images/DSC_0989.jpg
+            test_images/DSC_4196.JPG=test_images/DSC_4196.JPG
+            test_images/DSC_4834.JPG=test_images/DSC_4834.JPG
+            test_images/_DSC1686.jpg=test_images/_DSC1686.jpg
             
           output-dir: build
 
