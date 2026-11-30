@@ -56,10 +56,9 @@ jobs:
 
           #windows-icon-from-ico: assets/EtchASketch-01.ico
 
-          #include-data-files: |
-          #  assets/EtchASketch-01.ico=assets/EtchASketch-01.ico
-          #  assets/EtchASketch-01.png=assets/EtchASketch-01.png
-
+          include-data-files: |
+            test_images/=test_images/
+            
           output-dir: build
 
           assume-yes-for-downloads: true
@@ -68,19 +67,6 @@ jobs:
 
           lto: no
           
-      - name: Copy Test Images
-        shell: pwsh
-        run: |
-          $source = Join-Path $env:GITHUB_WORKSPACE 'test_images'
-          $destination = Join-Path $env:GITHUB_WORKSPACE 'build/Ordina.dist/test_images'
-
-          if (-not (Test-Path -LiteralPath $source -PathType Container)) {
-            throw "Test images directory not found: $source"
-          }
-
-          New-Item -ItemType Directory -Force -Path $destination | Out-Null
-          Copy-Item -LiteralPath (Join-Path $source '*') -Destination $destination -Recurse -Force
-
       - name: Upload Windows x64 build
         uses: actions/upload-artifact@v4
         with:
