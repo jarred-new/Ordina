@@ -381,7 +381,6 @@ class CategorizeOne(tk.Toplevel):
                 parent=self,
             )
             return
-
         selected = self.category_list.curselection()
         previous_name = (
             self.category_names[selected[0]] if selected else None
@@ -461,7 +460,15 @@ class CategorizeOne(tk.Toplevel):
                 f"The output folder does not exist. Would you like to create it?\n{destination}",
                 parent=self,
             ):
-                Path(destination).mkdir(parents=True, exist_ok=True)
+                try:
+                    Path(destination).mkdir(parents=True, exist_ok=True)
+                except OSError as error:
+                    messagebox.showerror(
+                        "Could not create output folder",
+                        str(error),
+                        parent=self,
+                    )
+                    return
             else:
                 return
 
@@ -511,6 +518,410 @@ class CategorizeOne(tk.Toplevel):
             messagebox.showinfo(
                 "Sorting in progress",
                 "Please wait for sorting to finish before closing this window.",
+                parent=self,
+            )
+            return
+        self.destroy()
+
+class CategorizeTwo(tk.Toplevel):
+    def __init__(
+        self,
+        parent,
+        on_export,
+        input_folder,
+        output_folder,
+        categories,
+    ):
+        super().__init__(parent)
+
+        self.title("Categorize Images and Print Labels")
+        self.geometry("760x650")
+        self.minsize(680, 580)
+        self.transient(parent)
+        self.protocol("WM_DELETE_WINDOW", self._close_window)
+
+        self.on_export = on_export
+        self._sorting = False
+        self.categories = {
+            name: list(objects) for name, objects in categories.items()
+        }
+        self.input_folder = tk.StringVar(value=input_folder)
+        self.output_folder = tk.StringVar(value=output_folder)
+        self.output_format = tk.StringVar(value="PDF")
+
+        self._configure_style()
+        self._create_widgets()
+        self._refresh_categories()
+        self.grab_set()
+
+    def _configure_style(self):
+        style = ttk.Style(self)
+        style.theme_use("clam")
+        style.configure(".", background="#f4f6f8", foreground="#20242a")
+        style.configure("App.TFrame", background="#f4f6f8")
+        style.configure(
+            "Title.TLabel",
+            background="#f4f6f8",
+            foreground="#1f2933",
+            font=("Segoe UI", 20, "bold"),
+        )
+        style.configure(
+            "Section.TLabel",
+            background="#f4f6f8",
+            foreground="#20242a",
+            font=("Segoe UI", 11, "bold"),
+        )
+        style.configure(
+            "Hint.TLabel",
+            background="#f4f6f8",
+            foreground="#52606d",
+            font=("Segoe UI", 9),
+        )
+        style.configure(
+            "Action.TButton",
+            padding=(12, 8),
+            font=("Segoe UI", 10),
+        )
+
+    def _create_widgets(self):
+        content = ttk.Frame(self, style="App.TFrame", padding=20)
+        content.pack(fill="both", expand=True)
+        content.columnconfigure(1, weight=1)
+        ttk.Label(
+            content,
+            text="Categorize Images and Print Labels",
+            style="Title.TLabel",
+        ).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 16))
+
+        ttk.Label(content, text="Images folder", style="Section.TLabel").grid(
+            row=1, column=0, sticky="w", padx=(0, 12), pady=5
+        )
+        ttk.Entry(content, textvariable=self.input_folder).grid(
+            row=1, column=1, sticky="ew", pady=5
+        )
+        ttk.Button(
+            content,
+            text="Browse...",
+            style="Action.TButton",
+            command=self._browse_input,
+        ).grid(row=1, column=2, padx=(8, 0), pady=5)
+
+        ttk.Label(content, text="Output folder", style="Section.TLabel").grid(
+            row=2, column=0, sticky="w", padx=(0, 12), pady=5
+        )
+        ttk.Entry(content, textvariable=self.output_folder).grid(
+            row=2, column=1, sticky="ew", pady=5
+        )
+        ttk.Button(
+            content,
+            text="Browse...",
+            style="Action.TButton",
+            command=self._browse_output,
+        ).grid(row=2, column=2, padx=(8, 0), pady=5)
+
+        ttk.Label(content, text="Document format", style="Section.TLabel").grid(
+            row=3, column=0, sticky="w", padx=(0, 12), pady=5
+        )
+        ttk.Combobox(
+            content,
+            textvariable=self.output_format,
+            values=("PDF", "Word document", "Plain text"),
+            state="readonly",
+        ).grid(row=3, column=1, sticky="ew", pady=5)
+
+        ttk.Label(
+            content,
+            text="Categories and objects",
+            style="Section.TLabel",
+        ).grid(row=4, column=0, columnspan=3, sticky="w", pady=(18, 4))
+        ttk.Label(
+            content,
+            text="Objects are comma-separated names/keywords the detector should match.",
+            style="Hint.TLabel",
+        ).grid(row=5, column=0, columnspan=3, sticky="nw")
+
+        category_panel = ttk.Frame(content, style="App.TFrame")
+        category_panel.grid(row=6, column=0, columnspan=3, sticky="nsew", pady=8)
+        category_panel.columnconfigure(0, weight=1)
+        category_panel.columnconfigure(1, weight=2)
+        category_panel.rowconfigure(0, weight=1)
+        content.rowconfigure(6, weight=1)
+
+        list_frame = ttk.Frame(category_panel, style="App.TFrame")
+        list_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+        list_frame.rowconfigure(0, weight=1)
+        list_frame.columnconfigure(0, weight=1)
+        self.category_list = tk.Listbox(
+            list_frame,
+            exportselection=False,
+            height=8,
+            activestyle="none",
+        )
+        self.category_list.grid(row=0, column=0, sticky="nsew")
+        scrollbar = ttk.Scrollbar(
+            list_frame,
+            orient="vertical",
+            command=self.category_list.yview,
+        )
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        self.category_list.configure(yscrollcommand=scrollbar.set)
+        self.category_list.bind("<<ListboxSelect>>", self._select_category)
+
+        editor = ttk.Frame(category_panel, style="App.TFrame")
+        editor.grid(row=0, column=1, sticky="new")
+        editor.columnconfigure(0, weight=1)
+        ttk.Label(editor, text="Category name", style="Section.TLabel").grid(
+            row=0, column=0, sticky="w"
+        )
+        self.category_name = ttk.Entry(editor)
+        self.category_name.grid(row=1, column=0, sticky="ew", pady=(3, 10))
+        ttk.Label(editor, text="Objects / keywords", style="Section.TLabel").grid(
+            row=2, column=0, sticky="w"
+        )
+        self.object_names = ttk.Entry(editor)
+        self.object_names.grid(row=3, column=0, sticky="ew", pady=(3, 10))
+
+        editor_buttons = ttk.Frame(editor, style="App.TFrame")
+        editor_buttons.grid(row=4, column=0, sticky="ew")
+        ttk.Button(
+            editor_buttons,
+            text="Add / Update",
+            command=self._save_category,
+        ).pack(side="left")
+        ttk.Button(
+            editor_buttons,
+            text="Remove",
+            command=self._remove_category,
+        ).pack(side="left", padx=(8, 0))
+        ttk.Button(
+            editor_buttons,
+            text="Clear",
+            command=self._clear_category_fields,
+        ).pack(side="left", padx=(8, 0))
+
+        ttk.Label(
+            content,
+            text="Labels include the filename, category, detected object, and confidence.",
+            style="Hint.TLabel",
+        ).grid(row=7, column=0, columnspan=3, sticky="w", pady=(8, 10))
+        self.status_label = ttk.Label(
+            content,
+            text="Ready",
+            style="Hint.TLabel",
+        )
+        self.status_label.grid(row=8, column=0, columnspan=2, sticky="w")
+        self.sort_button = ttk.Button(
+            content,
+            text="Export labels",
+            style="Action.TButton",
+            command=self._start_export,
+        )
+        self.sort_button.grid(row=8, column=2, sticky="e")
+
+    def _browse_input(self):
+        selected = filedialog.askdirectory(
+            parent=self,
+            title="Choose the folder containing images",
+            initialdir=self.input_folder.get() or None,
+        )
+        if selected:
+            self.input_folder.set(selected)
+
+    def _browse_output(self):
+        selected = filedialog.askdirectory(
+            parent=self,
+            title="Choose the folder for the label document",
+            initialdir=self.output_folder.get() or None,
+        )
+        if selected:
+            self.output_folder.set(selected)
+
+    def _refresh_categories(self, selected_name=None):
+        self.category_list.delete(0, tk.END)
+        self.category_names = list(self.categories)
+        for name in self.category_names:
+            self.category_list.insert(tk.END, name)
+        if selected_name in self.category_names:
+            index = self.category_names.index(selected_name)
+            self.category_list.selection_set(index)
+            self.category_list.activate(index)
+
+    def _select_category(self, event):
+        selection = event.widget.curselection()
+        if not selection:
+            return
+        name = self.category_names[selection[0]]
+        self.category_name.delete(0, tk.END)
+        self.category_name.insert(0, name)
+        self.object_names.delete(0, tk.END)
+        self.object_names.insert(0, ", ".join(self.categories[name]))
+
+    def _save_category(self):
+        name = self.category_name.get().strip()
+        objects = [
+            item.strip()
+            for item in self.object_names.get().split(",")
+            if item.strip()
+        ]
+        if not name or not objects:
+            messagebox.showwarning(
+                "Category required",
+                "Enter a category name and at least one object or keyword.",
+                parent=self,
+            )
+            return
+
+        selected = self.category_list.curselection()
+        previous_name = (
+            self.category_names[selected[0]] if selected else None
+        )
+        duplicate = next(
+            (
+                existing
+                for existing in self.categories
+                if existing.casefold() == name.casefold()
+                and existing != previous_name
+            ),
+            None,
+        )
+        if duplicate:
+            messagebox.showwarning(
+                "Duplicate category",
+                f"A category named '{duplicate}' already exists.",
+                parent=self,
+            )
+            return
+
+        if previous_name is not None:
+            del self.categories[previous_name]
+        self.categories[name] = objects
+        self._refresh_categories(name)
+
+    def _remove_category(self):
+        selection = self.category_list.curselection()
+        if not selection:
+            return
+        name = self.category_names[selection[0]]
+        del self.categories[name]
+        self._refresh_categories()
+        self._clear_category_fields()
+
+    def _clear_category_fields(self):
+        self.category_list.selection_clear(0, tk.END)
+        self.category_name.delete(0, tk.END)
+        self.object_names.delete(0, tk.END)
+
+    def _start_export(self):
+        source = self.input_folder.get().strip()
+        destination = self.output_folder.get().strip()
+        if not source or not destination:
+            messagebox.showwarning(
+                "Folders required",
+                "Choose both an images folder and an output folder.",
+                parent=self,
+            )
+            return
+
+        if not self.categories:
+            messagebox.showwarning(
+                "Categories required",
+                "Add at least one category with one or more objects.",
+                parent=self,
+            )
+            return
+        elif not Path(source).is_dir():
+            messagebox.showwarning(
+                "Invalid images folder",
+                f"The images folder does not exist or is not a directory:\n{source}",
+                parent=self,
+            )
+            return
+
+        if not Path(destination).is_dir():
+            if messagebox.askyesno(
+                "Create output folder?",
+                f"The output folder does not exist. Would you like to create it?\n{destination}",
+                parent=self,
+            ):
+                try:
+                    Path(destination).mkdir(parents=True, exist_ok=True)
+                except OSError as error:
+                    messagebox.showerror(
+                        "Could not create output folder",
+                        str(error),
+                        parent=self,
+                    )
+                    return
+            else:
+                return
+
+        format_info = {
+            "PDF": (".pdf", "PDF document"),
+            "Word document": (".docx", "Word document"),
+            "Plain text": (".txt", "Text document"),
+        }
+        extension, filetype_label = format_info[self.output_format.get()]
+        output_path = filedialog.asksaveasfilename(
+            parent=self,
+            title="Save label document",
+            initialdir=destination,
+            initialfile=f"image_labels{extension}",
+            defaultextension=extension,
+            filetypes=[(filetype_label, f"*{extension}")],
+        )
+        if not output_path:
+            return
+        if Path(output_path).suffix.lower() != extension:
+            output_path = str(Path(output_path).with_suffix(extension))
+
+        settings = {
+            "input_folder": source,
+            "output_folder": destination,
+            "output_path": output_path,
+            "format": extension[1:],
+            "categories": {
+                name: list(objects) for name, objects in self.categories.items()
+            },
+        }
+        self._sorting = True
+        self.sort_button.configure(state="disabled")
+        self.status_label.configure(text="Analyzing images and exporting labels...")
+        threading.Thread(
+            target=self._export_worker,
+            args=(settings,),
+            daemon=True,
+        ).start()
+
+    def _export_worker(self, settings):
+        try:
+            results = self.on_export(settings)
+        except Exception as error:
+            self.after(0, self._export_failed, str(error))
+        else:
+            self.after(0, self._export_completed, len(results))
+
+    def _export_failed(self, error):
+        self._sorting = False
+        self.sort_button.configure(state="normal")
+        self.status_label.configure(text="Export failed")
+        messagebox.showerror("Could not export labels", error, parent=self)
+
+    def _export_completed(self, count):
+        self._sorting = False
+        self.sort_button.configure(state="normal")
+        self.status_label.configure(text=f"Export complete - {count} image(s)")
+        messagebox.showinfo(
+            "Export complete",
+            f"Label document created for {count} image(s).",
+            parent=self,
+        )
+
+
+    def _close_window(self):
+        if self._sorting:
+            messagebox.showinfo(
+                "Export in progress",
+                "Please wait for the export to finish before closing this window.",
                 parent=self,
             )
             return

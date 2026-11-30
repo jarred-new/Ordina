@@ -55,6 +55,11 @@ object names/keywords. The detector matches those keywords against its image
 predictions. Click **Sort images** to copy recognized images into category
 subfolders in the output folder. The defaults are `images` and `categorized`.
 
+The **Categorize Images and Print Labels** option analyzes the same images and
+exports a document containing each filename, detected category, predicted
+object, and confidence. Choose PDF, Word (`.docx`), or plain text (`.txt`), then
+select the output path.
+
 ## 📝 License ##
 
 This project is under license from **GPL v3**. For more details, see the [LICENSE](LICENSE) file.

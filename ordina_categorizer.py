@@ -103,17 +103,7 @@ class OrdinaCategorizer:
 
         return "Uncategorized", predictions[0][0], predictions[0][1]
 
-    def categorize_images(self):
-        input_path = Path(self.INPUT_FOLDER)
-        output_path = Path(self.OUTPUT_FOLDER)
-        if not input_path.is_dir():
-            raise NotADirectoryError(
-                f"Input folder does not exist or is not a directory: {input_path}"
-            )
-
-        output_path.mkdir(parents=True, exist_ok=True)
-        results = []
-
+    def _iter_image_results(self, input_path):
         for path in sorted(input_path.iterdir(), key=lambda item: item.name.lower()):
             if not path.is_file() or not path.name.lower().endswith(
                 self.IMAGE_EXTENSIONS
@@ -126,14 +116,37 @@ class OrdinaCategorizer:
                 print(f"{path.name} -> Skipped (could not read image)")
                 continue
 
-            category, label, confidence = self.determine_category(
-                predictions
+            category, label, confidence = self.determine_category(predictions)
+            yield path, (path.name, category, label, confidence)
+
+    def analyze_images(self):
+        input_path = Path(self.INPUT_FOLDER)
+        if not input_path.is_dir():
+            raise NotADirectoryError(
+                f"Input folder does not exist or is not a directory: {input_path}"
             )
 
+        return [
+            result for _, result in self._iter_image_results(input_path)
+        ]
+
+    def categorize_images(self):
+        input_path = Path(self.INPUT_FOLDER)
+        output_path = Path(self.OUTPUT_FOLDER)
+        if not input_path.is_dir():
+            raise NotADirectoryError(
+                f"Input folder does not exist or is not a directory: {input_path}"
+            )
+
+        output_path.mkdir(parents=True, exist_ok=True)
+        results = []
+
+        for path, result in self._iter_image_results(input_path):
+            _, category, label, confidence = result
             destination = output_path / category
             destination.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, destination / path.name)
-            results.append((path.name, category, label, confidence))
+            results.append(result)
 
             print(
                 f"{path.name} -> {category} "
