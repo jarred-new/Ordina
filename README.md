@@ -54,6 +54,8 @@ and an output folder, then add or edit categories and their comma-separated
 object names/keywords. The detector matches those keywords against its image
 predictions. Click **Sort images** to copy recognized images into category
 subfolders in the output folder. The defaults are `images` and `categorized`.
+Camera RAW files are supported through `rawpy`, including common formats such
+as CR2, CR3, NEF, ARW, DNG, RAF, ORF, and RW2.
 
 The **Categorize Images and Print Labels** option analyzes the same images and
 exports a document containing each filename, detected category, predicted

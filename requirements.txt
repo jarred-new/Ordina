@@ -4,3 +4,4 @@ onnxruntime
 tensorflow
 python-docx
 reportlab
+rawpy

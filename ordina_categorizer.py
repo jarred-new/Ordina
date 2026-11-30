@@ -5,6 +5,7 @@ from typing import Iterable, Mapping, Optional
 
 import cv2
 import numpy as np
+import rawpy
 import tensorflow as tf
 
 
@@ -20,6 +21,48 @@ INPUT_FOLDER = "images"
 OUTPUT_FOLDER = "categorized"
 
 class OrdinaCategorizer:
+    RAW_EXTENSIONS = (
+        ".3fr",
+        ".ari",
+        ".arw",
+        ".bay",
+        ".cap",
+        ".cr2",
+        ".cr3",
+        ".crw",
+        ".dcs",
+        ".dcr",
+        ".dng",
+        ".drf",
+        ".eip",
+        ".erf",
+        ".fff",
+        ".gpr",
+        ".iiq",
+        ".k25",
+        ".kdc",
+        ".mdc",
+        ".mef",
+        ".mos",
+        ".mrw",
+        ".nef",
+        ".nrw",
+        ".obm",
+        ".orf",
+        ".pef",
+        ".ptx",
+        ".pxn",
+        ".r3d",
+        ".raf",
+        ".raw",
+        ".rwl",
+        ".rw2",
+        ".rwz",
+        ".sr2",
+        ".srf",
+        ".srw",
+        ".x3f",
+    )
     IMAGE_EXTENSIONS = (
         ".jpg",
         ".jpeg",
@@ -28,7 +71,7 @@ class OrdinaCategorizer:
         ".webp",
         ".tiff",
         ".gif",
-    )
+    ) + RAW_EXTENSIONS
 
     def __init__(
         self,
@@ -68,12 +111,19 @@ class OrdinaCategorizer:
         return self.model
 
     def analyze_image(self, image_path):
-        image = cv2.imread(os.fspath(image_path))
+        image_path = os.fsdecode(os.fspath(image_path))
+        if Path(image_path).suffix.lower() in self.RAW_EXTENSIONS:
+            try:
+                with rawpy.imread(image_path) as raw_image:
+                    image = raw_image.postprocess()
+            except rawpy.LibRawError:
+                return None
+        else:
+            image = cv2.imread(image_path)
+            if image is None:
+                return None
+            image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
-        if image is None:
-            return None
-
-        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         image = cv2.resize(image, (224, 224))
         image = np.expand_dims(image, axis=0)
         image = tf.keras.applications.mobilenet_v2.preprocess_input(

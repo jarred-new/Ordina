@@ -236,7 +236,10 @@ class CategorizeOne(tk.Toplevel):
         ).grid(row=3, column=0, columnspan=3, sticky="w", pady=(18, 4))
         ttk.Label(
             content,
-            text="Objects are comma-separated names/keywords the detector should match.",
+            text=(
+                "Objects are comma-separated names/keywords the detector should match.\n"
+                "Supports common camera RAW files such as CR2, CR3, NEF, ARW, DNG, RAF, ORF, and RW2."
+            ),
             style="Hint.TLabel",
         ).grid(row=4, column=0, columnspan=3, sticky="nw")
 
@@ -636,7 +639,10 @@ class CategorizeTwo(tk.Toplevel):
         ).grid(row=4, column=0, columnspan=3, sticky="w", pady=(18, 4))
         ttk.Label(
             content,
-            text="Objects are comma-separated names/keywords the detector should match.",
+            text=(
+                "Objects are comma-separated names/keywords the detector should match.\n"
+                "Supports common camera RAW files such as CR2, CR3, NEF, ARW, DNG, RAF, ORF, and RW2."
+            ),
             style="Hint.TLabel",
         ).grid(row=5, column=0, columnspan=3, sticky="nw")
 
