@@ -5,6 +5,13 @@ import os
 import ordina_categorizer
 import ordina_gui
 
+import test_image
+
 if __name__ == "__main__":
+    imgs = test_image.TestImages()
+    #ordina_categorizer.analyze_image(imgs.img1) # img1 test
+    #ordina_categorizer.analyze_image(imgs.img2) # img2 test
+    #ordina_categorizer.analyze_image(imgs.img3) # img3 test
+    #ordina_categorizer.analyze_image(imgs.img4) # img4 test
     gui = ordina_gui.OrdinaGUI()
     gui.mainloop()
