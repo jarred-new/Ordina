@@ -1,6 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
-
+from tkinter import simpledialog
 
 class OrdinaGUI(tk.Tk):
     def __init__(self):
@@ -132,4 +132,85 @@ class OrdinaGUI(tk.Tk):
             padx=32,
             pady=(0, 16),
         )
-                
+        
+        
+class CategorizeOne(tk.Toplevel):
+    def __init__(self, parent):
+        super().__init__(parent)
+        
+        self.title("Categorize Images and Sort")
+        self.geometry("420x280")
+        self.resizable(True, True)
+        
+        self._configure_style()
+        self._create_widgets()
+        
+    def _configure_style(self):
+        style = ttk.Style(self)
+        style.theme_use("clam")
+
+        style.configure(".", background="#f4f6f8", foreground="#20242a")
+        style.configure(
+            "App.TFrame",
+            background="#f4f6f8",
+        )
+        style.configure(
+            "Card.TFrame",
+            background="#ffffff",
+            relief="solid",
+            borderwidth=1,
+        )
+        style.configure(
+            "Title.TLabel",
+            background="#f4f6f8",
+            foreground="#1f2933",
+            font=("Segoe UI", 28, "bold"),
+        )
+        style.configure(
+            "Subtitle.TLabel",
+            background="#ffffff",
+            foreground="#52606d",
+            font=("Segoe UI", 12),
+        )
+        style.configure(
+            "Action.TButton",
+            background="#ffffff",
+            foreground="#20242a",
+            borderwidth=1,
+            focusthickness=1,
+            padding=(16, 12),
+            font=("Segoe UI", 11),
+        )
+        style.map(
+            "Action.TButton",
+            background=[
+                ("pressed", "#e7edf3"),
+                ("active", "#edf3f8"),
+            ],
+            foreground=[
+                ("disabled", "#9aa5b1"),
+            ],
+        )
+        style.configure(
+            "Status.TLabel",
+            background="#f4f6f8",
+            foreground="#7b8794",
+            font=("Segoe UI", 9),
+        )
+        
+    def _create_widgets(self):
+        contentOpenFolder = ttk.Frame(
+            self,
+            style="Card.TFrame",
+            padding=24,
+        )
+        contentOpenFolder.pack(fill="x", padx=10, pady=10)
+        contentOpenFolder.columnconfigure(0, weight=2)
+        
+        self.inputPath = ttk.Entry(contentOpenFolder, style="Action.TButton")
+        self.inputPath.grid(row=0, column=0, sticky="w")
+        
+        self.inputBrowse = ttk.Button(contentOpenFolder, text="...", style="Action.TButton")
+        self.inputBrowse.grid(row=0, column=1, sticky="e")
+        
+        

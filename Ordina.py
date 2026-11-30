@@ -13,5 +13,14 @@ if __name__ == "__main__":
     #ordina_categorizer.analyze_image(imgs.img2) # img2 test
     #ordina_categorizer.analyze_image(imgs.img3) # img3 test
     #ordina_categorizer.analyze_image(imgs.img4) # img4 test
+    
+    _c1 = None
     gui = ordina_gui.OrdinaGUI()
+    
+    def open_categorize1():
+        _c1 = ordina_gui.CategorizeOne(None)
+    
+    gui.categorize_button1.config(command=open_categorize1)
+    
     gui.mainloop()
+    
