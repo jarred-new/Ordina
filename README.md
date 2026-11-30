@@ -45,20 +45,15 @@ The following tools were used in this project:
 ## 🚀 Starting ##
 
 ```bash
-# Clone this project
-$ git clone https://github.com/{{jarred-new}}/ordina
-
-# Access
-$ cd ordina
-
-# Install dependencies
-$ yarn
-
-# Run the project
-$ yarn start
-
-# The server will initialize in the <http://localhost:3000>
+python -m pip install -r requirements.txt
+python Ordina.py
 ```
+
+The GUI's **Categorize Images and Sort** option lets you choose an images folder
+and an output folder, then add or edit categories and their comma-separated
+object names/keywords. The detector matches those keywords against its image
+predictions. Click **Sort images** to copy recognized images into category
+subfolders in the output folder. The defaults are `images` and `categorized`.
 
 ## 📝 License ##
 
