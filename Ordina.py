@@ -3,9 +3,12 @@
 
 from pathlib import Path
 
+from PIL import Image, ImageTk
+
 import ordina_categorizer
 import ordina_gui
 
+from assets_pick import Assets
 
 def sort_images(settings):
     categorizer = ordina_categorizer.OrdinaCategorizer(
@@ -166,6 +169,10 @@ def _write_label_document(output_path, output_format, results):
 if __name__ == "__main__":
     gui = ordina_gui.OrdinaGUI()
     
+    assets = Assets()
+    pil_icon = Image.open(assets.logo)
+    app_icon = ImageTk.PhotoImage(pil_icon)
+    
     def open_categorize1():
         ordina_gui.CategorizeOne(
             gui,
@@ -196,6 +203,8 @@ if __name__ == "__main__":
         )
     
     gui.categorize_button3.config(command=open_categorize3)
+    
+    gui.iconphoto(True, app_icon)
     
     gui.mainloop()
     

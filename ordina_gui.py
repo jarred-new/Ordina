@@ -10,7 +10,9 @@ from test_image import TestImages
 
 class OrdinaGUI(tk.Tk):
     def __init__(self):
+        
         super().__init__()
+        
         self.title("Ordina")
         self.geometry("520x380")
         self.minsize(460, 340)
