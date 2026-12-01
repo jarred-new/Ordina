@@ -52,7 +52,7 @@ jobs:
           enable-plugins: |
             tk-inter
 
-          windows-console-mode: attach
+          windows-console-mode: force
 
           windows-icon-from-ico: assets/Ordina-01.ico
 
