@@ -54,9 +54,11 @@ jobs:
 
           windows-console-mode: attach
 
-          #windows-icon-from-ico: assets/EtchASketch-01.ico
+          windows-icon-from-ico: assets/Ordina-01.ico
 
           include-data-files: |
+            assets/Ordina-01.ico=assets/Ordina-01.ico
+            assets/Ordina-01.png=assets/Ordina-01.png
             test_images/DSC_0989.jpg=test_images/DSC_0989.jpg
             test_images/DSC_4196.JPG=test_images/DSC_4196.JPG
             test_images/DSC_4834.JPG=test_images/DSC_4834.JPG

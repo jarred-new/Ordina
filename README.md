@@ -1,4 +1,4 @@
-<h1 align="center">Ordina</h1>
+<h1 align="center"><img alt="Ordina" src="assets/Ordina-01.png"></h1>
 
 <p align="center">
   <img alt="Github top language" src="https://img.shields.io/github/languages/top/jarred-new/ordina?color=56BEB8">
