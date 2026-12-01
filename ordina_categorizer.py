@@ -10,11 +10,10 @@ import tensorflow as tf
 
 
 CATEGORIES = {
-    "Animals": ["cat", "dog", "bird", "horse", "elephant"],
-    "Vehicles": ["car", "truck", "bus", "motorcycle"],
-    "Nature": ["mountain", "forest", "flower", "tree"],
-    "Food": ["pizza", "banana", "apple", "bread"],
-    "Architecture": ["building", "church", "castle"],
+    "Animals": ["cat", "dog", "bird", "turtle", "fish", "horse", "cow", "sheep", "pig"],
+    "Vehicles": ["car", "truck", "bus", "motorcycle", "bicycle", "train", "airplane", "boat"],
+    "Flower": ["flower", "rose", "tulip", "daisy", "sunflower", "orchid", "lily"],
+    "Architecture": ["building", "church", "castle", "skyscraper", "bridge", "monument"],
 }
 
 INPUT_FOLDER = "images"
