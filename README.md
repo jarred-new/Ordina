@@ -11,25 +11,25 @@
   <a href="#dart-about">About</a> &#xa0; | &#xa0; 
   <a href="#sparkles-features">Features</a> &#xa0; | &#xa0;
   <a href="#rocket-technologies">Technologies</a> &#xa0; | &#xa0;
-  <a href="#white_check_mark-requirements">Requirements</a> &#xa0; | &#xa0;
-  <a href="#checkered_flag-starting">Starting</a> &#xa0; | &#xa0;
+  <a href="#memo-requirements">Requirements</a> &#xa0; | &#xa0;
+  <a href="#rocket-starting">Starting</a> &#xa0; | &#xa0;
   <a href="#memo-license">License</a> &#xa0; | &#xa0;
   <a href="https://github.com/jarred-new" target="_blank">Author</a>
 </p>
 
 <br>
 
-## 🎯 About ##
+## :dart: About ##
 
 Ordina is an AI-powered sorting and categorizing tool for photographers. Powered by OpenCV and TensorFlow. You can work offline but when starting this app, you need to turn on your internet as TensorFlow may need internet to download ***MobileNetV2 ImageNet weights*** that are ready to be cached.
 
-## 🌟 Features ##
+## :sparkles: Features ##
 
 * Sorts a single directory full of RAW/JPEG images into an organized folders of your shots.
 * Examining the images by creating a report.
 * Detects each features, objects, and subjects by OpenCV.
 
-## 🚀 Technologies ##
+## :rocket: Technologies ##
 
 The following tools were used in this project:
 
@@ -41,14 +41,15 @@ The following tools were used in this project:
 - [reportlab](https://www.reportlab.com/)
 - [rawpy](https://pypi.org/project/rawpy/)
 
-## 📋 Requirements ##
+## :memo: Requirements ##
 
 * Python 3.11
 * Windows 7 (x64) or later
 * NVIDIA GPU (optional, for faster inference)
 * Microsoft Visual C++ Redistributable for Visual Studio 2015, 2017, and 2019 (x64) - [Download](https://aka.ms/vs/17/release/vc_redist.x64.exe)
+* Minimum disk storage of 5 GB
 
-## 🚀 Starting ##
+## :rocket: Starting ##
 
 ```bash
 git clone https://github.com/jarred-new/Ordina.git
@@ -75,7 +76,7 @@ select the output path.
 
 *Note: Categorization might not be accurate. For problems please contact reyesgavinjarred@gmail.com or create an Issue in the Issue tab of this repository.*
 
-## 📝 License ##
+## :memo: License ##
 
 This project is under license from **GPL v3**. For more details, see the [LICENSE](LICENSE) file.
 
