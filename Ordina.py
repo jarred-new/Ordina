@@ -31,6 +31,40 @@ def export_labels(settings):
     return results
 
 
+def categorize_single_image(settings):
+    image_path = Path(settings["image_file"])
+    if not image_path.is_file():
+        raise FileNotFoundError(
+            f"The selected image does not exist: {image_path}"
+        )
+
+    categorizer = ordina_categorizer.OrdinaCategorizer(
+        ordina_categorizer.INPUT_FOLDER,
+        ordina_categorizer.OUTPUT_FOLDER,
+        settings["categories"],
+    )
+    predictions = categorizer.analyze_image(settings["image_file"])
+    if predictions is None:
+        raise ValueError("The selected file could not be read as an image.")
+
+    category, label, confidence = categorizer.determine_category(predictions)
+    lines = [
+        f"Category: {category}",
+        f"Detected object: {label}",
+        f"Confidence: {confidence:.2%}",
+        "",
+        "Top predictions:",
+    ]
+    lines.extend(
+        f"{index}. {prediction_label} - {prediction_confidence:.2%}"
+        for index, (prediction_label, prediction_confidence) in enumerate(
+            predictions,
+            start=1,
+        )
+    )
+    return "\n".join(lines)
+
+
 def _write_label_document(output_path, output_format, results):
     headers = ("Image filename", "Category", "Detected object", "Confidence")
     rows = [
@@ -153,6 +187,15 @@ if __name__ == "__main__":
         )
 
     gui.categorize_button2.config(command=open_categorize2)
+    
+    def open_categorize3():
+        ordina_gui.CategorizeSingle(
+            gui,
+            categories=ordina_categorizer.CATEGORIES,
+            on_categorize=categorize_single_image,
+        )
+    
+    gui.categorize_button3.config(command=open_categorize3)
     
     gui.mainloop()
     

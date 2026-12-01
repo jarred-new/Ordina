@@ -5,3 +5,4 @@ tensorflow
 python-docx
 reportlab
 rawpy
+Pillow

@@ -3,6 +3,10 @@ from tkinter import filedialog, messagebox, ttk
 import threading
 from pathlib import Path
 
+from PIL import Image, ImageOps, ImageTk
+
+from test_image import TestImages
+
 class OrdinaGUI(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -442,7 +446,7 @@ class CategorizeOne(tk.Toplevel):
                 parent=self,
             )
             return
-        elif source == destination:
+        elif Path(source).resolve() == Path(destination).resolve():
             messagebox.showwarning(
                 "Folders cannot be the same",
                 "The images folder and output folder must be different.",
@@ -933,3 +937,245 @@ class CategorizeTwo(tk.Toplevel):
             return
         self.destroy()
         
+class CategorizeSingle(tk.Toplevel):
+    def __init__(
+        self,
+        parent,
+        on_categorize,
+        categories,
+    ):
+        super().__init__(parent)
+
+        self.title("Categorize a Single Image File")
+        self.geometry("760x400")
+        self.minsize(680, 380)
+        self.transient(parent)
+        self.protocol("WM_DELETE_WINDOW", self._close_window)
+
+        self.on_categorize = on_categorize
+        self._categorizing = False
+        self.categories = {
+            name: list(objects) for name, objects in categories.items()
+        }
+        self.image_file = tk.StringVar(value="")
+
+        self._configure_style()
+        self._create_widgets()
+        
+    def _configure_style(self):
+        style = ttk.Style(self)
+        style.theme_use("clam")
+        style.configure(".", background="#f4f6f8", foreground="#20242a")
+        style.configure("App.TFrame", background="#f4f6f8")
+        style.configure(
+            "Title.TLabel",
+            background="#f4f6f8",
+            foreground="#1f2933",
+            font=("Segoe UI", 20, "bold"),
+        )
+        style.configure(
+            "Section.TLabel",
+            background="#f4f6f8",
+            foreground="#20242a",
+            font=("Segoe UI", 11, "bold"),
+        )
+        style.configure(
+            "Hint.TLabel",
+            background="#f4f6f8",
+            foreground="#52606d",
+            font=("Segoe UI", 9),
+        )
+        style.configure(
+            "Action.TButton",
+            padding=(12, 8),
+            font=("Segoe UI", 10),
+        )
+        
+    def _create_widgets(self):
+        content = ttk.Frame(self, style="App.TFrame", padding=24)
+        content.pack(fill="both", expand=True)
+        content.columnconfigure(0, weight=1)
+
+        ttk.Label(
+            content,
+            text="Categorize a Single Image",
+            style="Title.TLabel",
+        ).grid(row=0, column=0, sticky="w")
+        ttk.Label(
+            content,
+            text="Choose an image file, or click a demo thumbnail to preview it.",
+            style="Hint.TLabel",
+        ).grid(row=1, column=0, sticky="w", pady=(2, 14))
+
+        file_row = ttk.Frame(content, style="App.TFrame")
+        file_row.grid(row=2, column=0, sticky="ew")
+        file_row.columnconfigure(0, weight=1)
+        self.image_entry = ttk.Entry(
+            file_row, textvariable=self.image_file, state="readonly"
+        )
+        self.image_entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+
+        ttk.Button(
+            file_row,
+            text="Browse...",
+            style="Action.TButton",
+            command=self._browse_image,
+        ).grid(row=0, column=1)
+
+        ttk.Label(
+            content,
+            text="Demo images",
+            style="Section.TLabel",
+        ).grid(row=3, column=0, sticky="w", pady=(18, 8))
+        demos = ttk.Frame(content, style="App.TFrame")
+        demos.grid(row=4, column=0, sticky="ew")
+        for column in range(4):
+            demos.columnconfigure(column, weight=1)
+
+        self._demo_photos = []
+        self.demo_buttons = []
+        test_images = TestImages()
+        demo_specs = (
+            ("Cat", test_images.img1),
+            ("Rose", test_images.img2),
+            ("Bird", test_images.img3),
+            ("Turtle", test_images.img4),
+        )
+        for index, (name, image_path) in enumerate(demo_specs):
+            with Image.open(image_path) as source:
+                thumbnail = ImageOps.fit(source, (120, 72), method=Image.Resampling.LANCZOS)
+                photo = ImageTk.PhotoImage(thumbnail)
+            self._demo_photos.append(photo)
+
+            button = tk.Button(
+                demos,
+                image=photo,
+                text=name,
+                compound="top",
+                command=lambda title=name, path=str(image_path): self._select_demo(
+                    title,
+                    path,
+                ),
+                cursor="hand2",
+                relief="raised",
+                bd=1,
+                padx=6,
+                pady=6,
+                background="#ffffff",
+                activebackground="#edf3f8",
+                font=("Segoe UI", 9),
+            )
+            button.grid(
+                row=0,
+                column=index,
+                sticky="ew",
+                padx=(0 if index == 0 else 6, 0),
+            )
+            self.demo_buttons.append(button)
+
+        self.status_label = ttk.Label(
+            content,
+            text="Select an image file to begin.",
+            style="Hint.TLabel",
+        )
+        self.status_label.grid(row=5, column=0, sticky="w", pady=(14, 8))
+        self.categorize_button = ttk.Button(
+            content,
+            text="Categorize image",
+            style="Action.TButton",
+            state="disabled",
+            command=self._categorize_image,
+        )
+        self.categorize_button.grid(row=6, column=0, sticky="e")
+
+    def _browse_image(self):
+        selected = filedialog.askopenfilename(
+            parent=self,
+            title="Choose an image to categorize",
+            filetypes=[
+                (
+                    "Image files",
+                    "*.jpg *.jpeg *.png *.bmp *.gif *.tif *.tiff *.webp "
+                    "*.cr2 *.cr3 *.nef *.arw *.dng *.raf *.orf *.rw2",
+                ),
+                ("All files", "*.*"),
+            ],
+        )
+        if selected:
+            self.image_file.set(selected)
+            self.status_label.configure(text="Image selected and ready to categorize.")
+            self.categorize_button.configure(state="normal")
+            for button in self.demo_buttons:
+                button.configure(relief="raised", bd=1)
+
+    def _select_demo(self, title, image_path):
+        self.image_file.set(image_path)
+        self.categorize_button.configure(state="normal")
+        self.status_label.configure(
+            text=f"{title} demo selected and ready to categorize."
+        )
+        for button in self.demo_buttons:
+            button.configure(relief="sunken" if button.cget("text") == title else "raised")
+
+    def _categorize_image(self):
+        image_file = self.image_file.get().strip()
+        if not image_file:
+            messagebox.showwarning(
+                "Image required",
+                "Choose an image file before categorizing.",
+                parent=self,
+            )
+            return
+        settings = {
+            "image_file": image_file,
+            "categories": {
+                name: list(objects) for name, objects in self.categories.items()
+            },
+        }
+        self._categorizing = True
+        self.categorize_button.configure(state="disabled")
+        self.status_label.configure(text="Categorizing image...")
+        threading.Thread(
+            target=self._categorize_worker,
+            args=(settings,),
+            daemon=True,
+        ).start()
+
+    def _categorize_worker(self, settings):
+        try:
+            result = self.on_categorize(settings)
+        except Exception as error:
+            self.after(0, self._categorize_failed, str(error))
+        else:
+            self.after(0, self._categorize_completed, result)
+
+    def _categorize_failed(self, error):
+        self._categorizing = False
+        self.categorize_button.configure(state="normal")
+        self.status_label.configure(text="Categorization failed")
+        messagebox.showerror(
+            "Could not categorize image",
+            error,
+            parent=self,
+        )
+
+    def _categorize_completed(self, result):
+        self._categorizing = False
+        self.categorize_button.configure(state="normal")
+        self.status_label.configure(text="Categorization complete")
+        if result is not None:
+            messagebox.showinfo(
+                "Categorization result",
+                str(result),
+                parent=self,
+            )
+
+    def _close_window(self):
+        if self._categorizing:
+            messagebox.showinfo(
+                "Categorization in progress",
+                "Please wait for categorization to finish before closing this window.",
+                parent=self,
+            )
+            return
+        self.destroy()
