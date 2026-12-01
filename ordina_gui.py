@@ -1,7 +1,8 @@
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, ttk, simpledialog
 import threading
 from pathlib import Path
+from tkinter.scrolledtext import ScrolledText
 
 from PIL import Image, ImageOps, ImageTk
 
@@ -1096,6 +1097,41 @@ class CategoryCustomizationDialog(tk.Toplevel):
         self.destroy()
 
 
+class ReadOnlyTextDialog(simpledialog.Dialog):
+
+    def __init__(self, parent, title=None, text=""):
+        self.text = text
+        super().__init__(parent, title=title)
+
+    def body(self, master):
+        # Create a scrollable multiline text widget
+        self.textbox = ScrolledText(
+            master, width=50, height=15, wrap=tk.WORD, font=("Consolas", 10)
+        )
+        self.textbox.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
+
+        # Insert the text before disabling the widget
+        self.textbox.insert("1.0", self.text)
+
+        # Make the textbox read-only
+        self.textbox.configure(state="disabled")
+
+        return self.textbox  # Initial focus
+
+    def buttonbox(self):
+        # Override to show only an "OK" button instead of "OK" and "Cancel"
+        box = tk.Frame(self)
+
+        ok_btn = tk.Button(
+            box, text="OK", width=10, command=self.ok, default=tk.ACTIVE
+        )
+        ok_btn.pack(pady=5)
+
+        self.bind("<Return>", self.ok)
+        self.bind("<Escape>", self.ok)
+
+        box.pack()
+
 class CategorizeSingle(tk.Toplevel):
     def __init__(
         self,
@@ -1346,10 +1382,10 @@ class CategorizeSingle(tk.Toplevel):
         self.customize_button.configure(state="normal")
         self.status_label.configure(text="Categorization complete")
         if result is not None:
-            messagebox.showinfo(
-                "Categorization result",
-                str(result),
-                parent=self,
+            ReadOnlyTextDialog(
+                self,
+                title="Categorization Result",
+                text=result,
             )
 
     def _close_window(self):
