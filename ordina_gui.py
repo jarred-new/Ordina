@@ -937,6 +937,165 @@ class CategorizeTwo(tk.Toplevel):
             return
         self.destroy()
         
+class CategoryCustomizationDialog(tk.Toplevel):
+    def __init__(self, parent, categories, on_apply):
+        super().__init__(parent)
+        self.title("Customize Categories")
+        self.geometry("560x340")
+        self.minsize(500, 300)
+        self.transient(parent)
+        self.protocol("WM_DELETE_WINDOW", self.destroy)
+
+        self.categories = {
+            name: list(keywords) for name, keywords in categories.items()
+        }
+        self.on_apply = on_apply
+        self.category_names = []
+        self._create_widgets()
+        self._refresh_categories()
+        self.grab_set()
+
+    def _create_widgets(self):
+        content = ttk.Frame(self, padding=16)
+        content.pack(fill="both", expand=True)
+        content.columnconfigure(0, weight=1)
+        content.columnconfigure(1, weight=2)
+        content.rowconfigure(1, weight=1)
+
+        ttk.Label(
+            content,
+            text="Choose the category and keywords to match against model predictions.",
+            wraplength=500,
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 10))
+
+        self.category_list = tk.Listbox(content, exportselection=False)
+        self.category_list.grid(row=1, column=0, sticky="nsew", padx=(0, 12))
+        self.category_list.bind("<<ListboxSelect>>", self._select_category)
+
+        editor = ttk.Frame(content)
+        editor.grid(row=1, column=1, sticky="new")
+        editor.columnconfigure(0, weight=1)
+        ttk.Label(editor, text="Category name").grid(row=0, column=0, sticky="w")
+        self.category_name = ttk.Entry(editor)
+        self.category_name.grid(row=1, column=0, sticky="ew", pady=(2, 8))
+        ttk.Label(editor, text="Objects / keywords (comma-separated)").grid(
+            row=2, column=0, sticky="w"
+        )
+        self.object_names = ttk.Entry(editor)
+        self.object_names.grid(row=3, column=0, sticky="ew", pady=(2, 8))
+
+        edit_buttons = ttk.Frame(editor)
+        edit_buttons.grid(row=4, column=0, sticky="w")
+        ttk.Button(
+            edit_buttons,
+            text="Add / Update",
+            command=self._save_category,
+        ).pack(side="left")
+        ttk.Button(
+            edit_buttons,
+            text="Remove",
+            command=self._remove_category,
+        ).pack(side="left", padx=(6, 0))
+        ttk.Button(
+            edit_buttons,
+            text="Clear",
+            command=self._clear_fields,
+        ).pack(side="left", padx=(6, 0))
+
+        footer = ttk.Frame(content)
+        footer.grid(row=2, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        ttk.Button(footer, text="Cancel", command=self.destroy).pack(side="right")
+        ttk.Button(footer, text="Apply", command=self._apply).pack(
+            side="right",
+            padx=(0, 8),
+        )
+
+    def _refresh_categories(self, selected_name=None):
+        self.category_list.delete(0, tk.END)
+        self.category_names = list(self.categories)
+        for name in self.category_names:
+            self.category_list.insert(tk.END, name)
+        if selected_name in self.category_names:
+            index = self.category_names.index(selected_name)
+            self.category_list.selection_set(index)
+            self.category_list.activate(index)
+
+    def _select_category(self, event):
+        selection = event.widget.curselection()
+        if not selection:
+            return
+        name = self.category_names[selection[0]]
+        self.category_name.delete(0, tk.END)
+        self.category_name.insert(0, name)
+        self.object_names.delete(0, tk.END)
+        self.object_names.insert(0, ", ".join(self.categories[name]))
+
+    def _save_category(self):
+        name = self.category_name.get().strip()
+        keywords = [
+            keyword.strip()
+            for keyword in self.object_names.get().split(",")
+            if keyword.strip()
+        ]
+        if not name or not keywords:
+            messagebox.showwarning(
+                "Category required",
+                "Enter a category name and at least one keyword.",
+                parent=self,
+            )
+            return
+
+        selection = self.category_list.curselection()
+        previous_name = (
+            self.category_names[selection[0]] if selection else None
+        )
+        duplicate = next(
+            (
+                existing
+                for existing in self.categories
+                if existing.casefold() == name.casefold()
+                and existing != previous_name
+            ),
+            None,
+        )
+        if duplicate:
+            messagebox.showwarning(
+                "Duplicate category",
+                f"A category named '{duplicate}' already exists.",
+                parent=self,
+            )
+            return
+
+        if previous_name is not None:
+            del self.categories[previous_name]
+        self.categories[name] = keywords
+        self._refresh_categories(name)
+
+    def _remove_category(self):
+        selection = self.category_list.curselection()
+        if not selection:
+            return
+        del self.categories[self.category_names[selection[0]]]
+        self._refresh_categories()
+        self._clear_fields()
+
+    def _clear_fields(self):
+        self.category_list.selection_clear(0, tk.END)
+        self.category_name.delete(0, tk.END)
+        self.object_names.delete(0, tk.END)
+
+    def _apply(self):
+        if not self.categories:
+            messagebox.showwarning(
+                "Categories required",
+                "Keep at least one category with one or more keywords.",
+                parent=self,
+            )
+            return
+        self.on_apply(self.categories)
+        self.destroy()
+
+
 class CategorizeSingle(tk.Toplevel):
     def __init__(
         self,
@@ -947,8 +1106,8 @@ class CategorizeSingle(tk.Toplevel):
         super().__init__(parent)
 
         self.title("Categorize a Single Image File")
-        self.geometry("760x400")
-        self.minsize(680, 380)
+        self.geometry("760x440")
+        self.minsize(680, 400)
         self.transient(parent)
         self.protocol("WM_DELETE_WINDOW", self._close_window)
 
@@ -1087,6 +1246,26 @@ class CategorizeSingle(tk.Toplevel):
             command=self._categorize_image,
         )
         self.categorize_button.grid(row=6, column=0, sticky="e")
+        self.customize_button = ttk.Button(
+            content,
+            text="Customize categories...",
+            style="Action.TButton",
+            command=self._customize_categories,
+        )
+        self.customize_button.grid(row=6, column=0, sticky="w")
+
+    def _customize_categories(self):
+        CategoryCustomizationDialog(
+            self,
+            self.categories,
+            self._set_categories,
+        )
+
+    def _set_categories(self, categories):
+        self.categories = {
+            name: list(keywords) for name, keywords in categories.items()
+        }
+        self.status_label.configure(text="Custom categories ready.")
 
     def _browse_image(self):
         selected = filedialog.askopenfilename(
@@ -1134,6 +1313,7 @@ class CategorizeSingle(tk.Toplevel):
         }
         self._categorizing = True
         self.categorize_button.configure(state="disabled")
+        self.customize_button.configure(state="disabled")
         self.status_label.configure(text="Categorizing image...")
         threading.Thread(
             target=self._categorize_worker,
@@ -1152,6 +1332,7 @@ class CategorizeSingle(tk.Toplevel):
     def _categorize_failed(self, error):
         self._categorizing = False
         self.categorize_button.configure(state="normal")
+        self.customize_button.configure(state="normal")
         self.status_label.configure(text="Categorization failed")
         messagebox.showerror(
             "Could not categorize image",
@@ -1162,6 +1343,7 @@ class CategorizeSingle(tk.Toplevel):
     def _categorize_completed(self, result):
         self._categorizing = False
         self.categorize_button.configure(state="normal")
+        self.customize_button.configure(state="normal")
         self.status_label.configure(text="Categorization complete")
         if result is not None:
             messagebox.showinfo(
