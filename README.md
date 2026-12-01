@@ -1,10 +1,10 @@
 <h1 align="center"><img alt="Ordina" src="assets/Ordina-01.png"></h1>
 
 <p align="center">
-  <img alt="Github top language" src="https://img.shields.io/github/languages/top/jarred-new/ordina?color=56BEB8">
-  <img alt="Github language count" src="https://img.shields.io/github/languages/count/jarred-new/ordina?color=56BEB8">
-  <img alt="Repository size" src="https://img.shields.io/github/repo-size/jarred-new/ordina?color=56BEB8">
-  <img alt="License" src="https://img.shields.io/github/license/jarred-new/ordina?color=56BEB8">
+  <img alt="Github top language" src="https://img.shields.io/github/languages/top/jarred-new/Ordina?color=56BEB8">
+  <img alt="Github language count" src="https://img.shields.io/github/languages/count/jarred-new/Ordina?color=56BEB8">
+  <img alt="Repository size" src="https://img.shields.io/github/repo-size/jarred-new/Ordina?color=56BEB8">
+  <img alt="License" src="https://img.shields.io/github/license/jarred-new/Ordina?color=56BEB8">
 </p>
 
 <p align="center">
