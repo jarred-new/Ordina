@@ -78,7 +78,7 @@ select the output path.
 
 ## :memo: License ##
 
-This project is under license from **GPL v3**. For more details, see the [LICENSE](LICENSE) file.
+This project is under license from **GPL v3**. For more details, see the [LICENSE](LICENSE.txt) file.
 
 
 Made with ❤Love❤ by <a href="https://github.com/jarred-new" target="_blank">JarredIzKool</a>
