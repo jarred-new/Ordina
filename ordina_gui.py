@@ -1108,7 +1108,7 @@ class ReadOnlyTextDialog(simpledialog.Dialog):
     def body(self, master):
         # Create a scrollable multiline text widget
         self.textbox = ScrolledText(
-            master, width=50, height=15, wrap=tk.WORD, font=("Consolas", 10)
+            master, wrap=tk.WORD, font=("Consolas", 10)
         )
         self.textbox.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
 
@@ -1119,10 +1119,39 @@ class ReadOnlyTextDialog(simpledialog.Dialog):
         self.textbox.configure(state="disabled")
 
         return self.textbox  # Initial focus
+    
+    def export_to_report(self):
+        # Export the text to a report file
+        report_path = filedialog.asksaveasfilename(
+            parent=self,
+            title="Save Report",
+            defaultextension=".txt",
+            filetypes=[("Text files", "*.txt"), ("All files", "*.*")],
+        )
+        if report_path:
+            try:
+                with open(report_path, "w", encoding="utf-8") as f:
+                    f.write(self.text)
+                messagebox.showinfo(
+                    "Export Successful",
+                    f"Report exported successfully to:\n{report_path}",
+                    parent=self,
+                )
+            except Exception as e:
+                messagebox.showerror(
+                    "Export Failed",
+                    f"Failed to export report:\n{e}",
+                    parent=self,
+                )
 
     def buttonbox(self):
         # Override to show only an "OK" button instead of "OK" and "Cancel"
         box = tk.Frame(self)
+
+        export_btn = tk.Button(
+            box, text="Export to report", width=12, command=self.export_to_report
+        )
+        export_btn.pack(pady=5)
 
         ok_btn = tk.Button(
             box, text="OK", width=10, command=self.ok, default=tk.ACTIVE
