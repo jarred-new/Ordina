@@ -21,7 +21,7 @@
 
 ## :dart: About ##
 
-Ordina is an AI-powered sorting and categorizing tool for photographers. Powered by OpenCV and TensorFlow. You can work offline but when starting this app, you need to turn on your internet as TensorFlow may need internet to download ***MobileNetV2 ImageNet weights*** that are ready to be cached.
+Ordina is an AI-powered sorting and categorizing tool for photographers. Powered by OpenCV and TensorFlow. You can work offline but when starting this app, but you need to turn on your internet as TensorFlow may need internet to download ***MobileNetV2 ImageNet weights*** that are ready to be cached into your device.
 
 ## :sparkles: Features ##
 
@@ -47,7 +47,7 @@ The following tools were used in this project:
 * Windows 7 (x64) or later
 * NVIDIA GPU (optional, for faster inference)
 * Microsoft Visual C++ Redistributable for Visual Studio 2015, 2017, and 2019 (x64) - [Download](https://aka.ms/vs/17/release/vc_redist.x64.exe)
-* Minimum disk storage of 5 GB
+* Minimum disk storage of 2-5 GB
 
 ## :rocket: Starting ##
 
